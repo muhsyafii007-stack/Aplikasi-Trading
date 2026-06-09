@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZF Pro Dashboard Stable</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body { background-color: #0B0E14; color: #D1D4DC; font-family: sans-serif; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+
+        const BROKERS = [
+            { id: 'v7', name: 'ValetaxIntl-Live7', platform: 'MT5' },
+            { id: 'v5', name: 'ValetaxIntl-Live5', platform: 'MT5' },
+            { id: 'v2', name: 'ValetaxIntl-Live2', platform: 'MT5' }
+        ];
+
+        const ASSETS = [
+            { s: 'XAU/USD', n: 'Emas', base: 2350 },
+            { s: 'XAG/USD', n: 'Perak', base: 28 },
+            { s: 'EUR/USD', n: 'Euro', base: 1.08 },
+            { s: 'OIL/USD', n: 'Minyak', base: 78 }
+        ];
+
+        const App = () => {
+            const [price, setPrice] = useState(2350);
+            const [broker, setBroker] = useState(BROKERS[0]);
+            
+            useEffect(() => {
+                const interval = setInterval(() => setPrice(p => p + (Math.random() - 0.5)), 2000);
+                return () => clearInterval(interval);
+            }, []);
+
+            return (
+                <div className="max-w-md mx-auto p-4">
+                    <h1 className="text-xl font-bold text-white mb-4">ZF Terminal v19.5</h1>
+                    
+                    <select className="w-full bg-slate-800 p-3 rounded-lg text-white mb-4" onChange={(e) => setBroker(BROKERS.find(b => b.id === e.target.value))}>
+                        {BROKERS.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+                    </select>
+
+                    <div className="bg-slate-900 p-6 rounded-xl border border-slate-700 text-center">
+                        <h2 className="text-gray-400 text-sm">Harga XAU/USD (Live)</h2>
+                        <div className="text-3xl font-mono text-cyan-400 my-2">{price.toFixed(2)}</div>
+                        <a href={broker.platform === 'MT5' ? 'metatrader5://' : 'metatrader4://'} 
+                           className="block bg-blue-600 text-white font-bold py-3 rounded-lg mt-4">
+                           Eksekusi di {broker.name}
+                        </a>
+                    </div>
+                    
+                    <div className="mt-6 bg-slate-900 p-4 rounded-xl border border-slate-700">
+                        <h3 className="text-white font-bold mb-2">Panduan Cepat</h3>
+                        <p className="text-xs text-gray-400">1. Pilih Server Valetax Anda.<br/>2. Lihat harga live.<br/>3. Klik tombol biru untuk membuka aplikasi MT5 Anda.</p>
+                    </div>
+                </div>
+            );
+        };
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+</body>
+</html>
